@@ -1,3 +1,30 @@
+# PostgreSQL no projeto
+
+O projeto usava SQLite e foi migrado para PostgreSQL 17 como estudo.
+
+## Implementação
+- `src/config/db.js`: cria o pool de conexões (`pg.Pool`).
+- `.env` e `.env.test`: separam o banco principal do banco de testes.
+- `scripts/reset-test-db.js`: limpa o banco de testes (`npm run db:test:reset`).
+
+## Diferenças aplicadas
+
+| Aspecto | SQLite | PostgreSQL |
+|---|---|---|
+| Arquitetura | Arquivo local | Servidor separado |
+| Conexão | Caminho do arquivo | Host, porta, usuário, senha e banco |
+| Parâmetros | `?` | `$1`, `$2` |
+| ID criado | `lastID` | `RETURNING id` |
+| Linhas afetadas | `changes` | `rowCount` |
+| Escritas simultâneas | Uma por vez | Várias ao mesmo tempo (MVCC) |
+
+## Consultas úteis
+```powershell
+psql -U postgres -d missions_db -c "\dt"
+psql -U postgres -d missions_db -c "\d missions"
+psql -U postgres -d missions_db -c "SELECT * FROM missions;"
+```
+
 # SQLite vs. PostgreSQL 17 — Diferenças Aplicadas ao Projeto
 
 | Aspecto | SQLite (anterior) | PostgreSQL 17 (atual) |
