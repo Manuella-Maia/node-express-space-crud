@@ -1,8 +1,9 @@
-**/node_modules/
-
 
 .vscode
-
-database.db
 linkedin.md
 logicaProjeto.md
+
+node_modules/
+.env
+.env.test
+.env.*.local
