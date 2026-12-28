@@ -1,0 +1,271 @@
+{
+  "info": {
+    "_postman_id": "0f489709-5868-40b8-a0be-551f5b70c5de",
+    "name": "Missions API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "61097930"
+  },
+  "item": [
+    {
+      "name": "Criar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('criou', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));\r",
+              "\r",
+              "const json = pm.response.json();\r",
+              "const id = json.dados ?? json.data?.id;\r",
+              "console.log('Resposta do POST:', json);\r",
+              "\r",
+              "pm.test('retornou o id', () => pm.expect(id).to.not.be.undefined);\r",
+              "pm.collectionVariables.set('missionId', id);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nome\": \"Artemis III\",\r\n    \"crew\": 4,\r\n    \"spacecraft\": \"Orion\",\r\n    \"destinations\": \"Órbita Lunar\",\r\n    \"status\": \"Planejada\",\r\n    \"durations\": \"10 dias\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/missions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/missions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": ""
+        },
+        "url": {
+          "raw": "{{baseUrl}}/missions/{{missionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions",
+            "{{missionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Atualizar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sucesso', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nome\": \"Artemis III\",\r\n  \"crew\": 4,\r\n  \"spacecraft\": \"Orion\",\r\n  \"destinations\": \"Órbita Lunar\",\r\n  \"status\": \"Planejada\",\r\n  \"durations\": \"10 dias\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/missions/{{missionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions",
+            "{{missionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Deletar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sucesso', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nome\": \"Artemis III\",\r\n    \"crew\": 4,\r\n    \"spacecraft\": \"Orion\",\r\n    \"destinations\": \"Órbita Lunar\",\r\n    \"status\": \"Planejada\",\r\n    \"durations\": \"10 dias\"\r\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/missions/{{missionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions",
+            "{{missionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar missao deletada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('não encontrada', () => pm.response.to.have.status(404));         "
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nome\": \"Artemis III\",\r\n    \"crew\": 4,\r\n    \"spacecraft\": \"Orion\",\r\n    \"destinations\": \"Órbita Lunar\",\r\n    \"status\": \"Planejada\",\r\n    \"durations\": \"10 dias\"\r\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/missions/{{missionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions",
+            "{{missionId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "missionId",
+      "value": ""
+    }
+  ]
+}

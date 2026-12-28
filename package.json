@@ -7,18 +7,12 @@
   "scripts": {
     "build": "node --check server.js && npm test",
     "start": "node server.js",
-    "dev": "nodemon src/server.js",
+    "dev": "nodemon server.js",
     "dev:test": "node --env-file=.env.test --watch server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:watch": "jest --watch",
-    "test:integration": "npm run test:integration:create && npm run test:integration:get && npm run test:integration:get-by-id && npm run test:integration:update && npm run test:integration:delete",
-    "test:integration:create": "node tests/integration/test-create-mission.js",
-    "test:integration:get": "node tests/integration/test-get-missions.js",
-    "test:integration:get-by-id": "node tests/integration/test-get-mission-by-id.js",
-    "test:integration:update": "node tests/integration/test-update-mission.js",
-    "test:integration:delete": "node tests/integration/test-delete-mission.js",
-    "start:test": "cross-env NODE_ENV=test node src/server.js",
-    "db:test:reset": "node scripts/reset-test-db.js"
+    "test:watch": "npm test -- --watch",
+    "test:api": "newman run postman/missions.postman_collection.json",
+    "db:test:reset": "node --env-file-if-exists=.env.test scripts/reset-test-db.js"
   },
   "keywords": [],
   "author": "",
@@ -32,6 +26,7 @@
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "jest": "^30.4.2",
+    "newman": "^6.2.3",
     "nodemon": "^3.1.11"
   }
 }
