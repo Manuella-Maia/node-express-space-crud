@@ -1,5 +1,7 @@
+import { BASE_URL, PORT } from "./env.js";
+
 const id = 5; 
-const url = `http://localhost:3000/missions/${id}`;
+const url = `${BASE_URL}/missions/${id}`;
 const data = {
     nome: 'Missão Apollo 12 Atualizada',
     crew: 4,

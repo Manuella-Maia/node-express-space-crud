@@ -1,5 +1,7 @@
+import { BASE_URL, PORT } from "./env.js";
+
 const id = 6; 
-const url = `http://localhost:3000/missions/${id}`;
+const url = `${BASE_URL}/missions/${id}`;
 
 async function testDeleteMission() {
     try {
