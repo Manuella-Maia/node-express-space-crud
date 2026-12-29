@@ -13,14 +13,46 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('criou', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));\r",
+              "// pm.test('criou', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));// registra e cria um teste para verificar se o código de resposta é 200 ou 201, indicando que a criação foi bem-sucedida. O resultado fica disponível na aba Test Results.\r",
+              "// pm.expect usado para validar o valor do código de resposta, permitindo usar métodos para comparar o valor com um valor esperado. pm.response.code é uma propriedade do objeto pm.response que retorna o código de resposta da solicitação. oneOf é um método que verifica se o valor está dentro de um array de valores esperados. Se o código de resposta for 200 ou 201, o teste passará. Caso contrário, o teste falha.\r",
               "\r",
-              "const json = pm.response.json();\r",
-              "const id = json.dados ?? json.data?.id;\r",
+              "pm.test('criou', () => pm.expect(pm.response.code).to.equal(201));//  registra e cria um teste para verificar se o código de resposta é 201, indicando que a criação foi bem-sucedida.\r",
+              "\r",
+              "let json = {};\r",
+              "\r",
+              "try{\r",
+              "    json = pm.response.json(); // pm.response.json() é um método que retorna o corpo da resposta da solicitação como um objeto JSON. O objeto json é armazenado na variável json.\r",
+              "}catch(error){\r",
+              "    console.error('Erro ao converter a resposta JSON:', error); \r",
+              "    console.log('Resposta recebida:', pm.response.text()); // mostra o corpo como texto\r",
+              "}\r",
+              "\r",
+              "const id = json.dados;\r",
               "console.log('Resposta do POST:', json);\r",
               "\r",
-              "pm.test('retornou o id', () => pm.expect(id).to.not.be.undefined);\r",
-              "pm.collectionVariables.set('missionId', id);"
+              "const idValid = Number.isInteger(id) && id > 0;\r",
+              "\r",
+              "pm.test('id é um inteiro maior que 0', () => {\r",
+              "    pm.expect(idValid).to.be.true;// é esperado que o id retornado seja do tipo number e maior que zero. O método Number.isInteger verifica se o valor é um número inteiro.\r",
+              "});\r",
+              "\r",
+              "// salva/atualiza a variavel missionId na collection com o valor do id retornado.\r",
+              "if(pm.response.code === 201 && idValid){\r",
+              "    pm.collectionVariables.set('missionId', id);\r",
+              "}else{\r",
+              "    pm.execution.setNextRequest(null);// impede que qualquer próxima requisição seja executada\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.unset(\"missionId\");// o método unset remove o valor dentro da variavel missionId, caso ela exista. Isso é útil para garantir que a variável não contenha um valor antigo ou inconsistente antes de ser usada novamente."
             ],
             "type": "text/javascript",
             "packages": {},
@@ -59,7 +91,25 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('status 200', () => pm.response.to.have.status(200));"
+              "pm.test('status 200', () => pm.response.to.have.status(200));// verifica se o status da resposta é 200\r",
+              "\r",
+              "let json = {};\r",
+              "\r",
+              "try{\r",
+              "    json = pm.response.json();\r",
+              "}catch(error){\r",
+              "    console.error('Erro ao converter a resposta JSON:', error); \r",
+              "    console.log('Resposta recebida:', pm.response.text()); // mostra o corpo como texto\r",
+              "}\r",
+              "\r",
+              "const idPost = pm.collectionVariables.get('missionId');// pega o id da missão armazenado na variável de coleção\r",
+              "\r",
+              "pm.test('retorna uma lista de missioes', () => {\r",
+              "    pm.expect(json.dados).to.be.a('array');// verifica se a resposta é um array\r",
+              "\r",
+              "    const existMission = json.dados.some(mission => mission.id === idPost);\r",
+              "    pm.expect(existMission).to.be.true;// verifica se a missão existe no array\r",
+              "});"
             ],
             "type": "text/javascript",
             "packages": {},
@@ -89,7 +139,26 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('status 200', () => pm.response.to.have.status(200));"
+              "pm.test('status 200', () => pm.response.to.have.status(200));// Verifica se o status da resposta é 200 (OK)\r",
+              "\r",
+              "const idPost = pm.collectionVariables.get(\"missionId\");// Recupera o valor da variável de coleção missionId\r",
+              "let json = {};\r",
+              "\r",
+              "try{\r",
+              "    json = pm.response.json(); // pm.response.json() é um método que retorna o corpo da resposta da solicitação como um objeto JSON. O objeto json é armazenado na variável json.\r",
+              "}catch(error){\r",
+              "    console.error('Erro ao converter a resposta JSON:', error); \r",
+              "    console.log('Resposta recebida:', pm.response.text()); // mostra o corpo como texto\r",
+              "}\r",
+              "\r",
+              "pm.test('retorna a missão correta pelo id', () => { \r",
+              "    pm.expect(json.dados).to.be.a('object');// Verifica se o campo dados é um objeto\r",
+              "    pm.expect(json.dados.id).to.equal(idPost);// Verifica se o campo id do objeto dados é igual ao valor da variável de coleção missionId\r",
+              "    pm.expect(json.dados.nome).to.equal('Artemis III');// Verifica se o campo nome do objeto dados é uma string, igual a definida no corpo da requisição POST.\r",
+              "    pm.expect(json.dados.crew).to.equal(4);\r",
+              "})\r",
+              "\r",
+              "console.log(typeof json.dados.id, typeof idPost);"
             ],
             "type": "text/javascript",
             "packages": {},
@@ -127,7 +196,34 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('sucesso', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+              "pm.test('status 200', () => pm.response.to.have.status(200));// Verifica se o status da resposta é 200 (OK)\r",
+              "//to.be.oneOf([200, 204]\r",
+              "\r",
+              "const bodyRequest = JSON.parse(pm.request.body.raw);// Converte o corpo da requisição para um objeto JavaScript\r",
+              "\r",
+              "pm.collectionVariables.set('expectedStatus', bodyRequest.status);// Armazena o valor esperado para o campo 'status' na variável de coleção 'expectedStatus'\r",
+              "pm.collectionVariables.set('expectedDurations', bodyRequest.durations);// Armazena o valor esperado para o campo 'durations' na variável de coleção 'expectedDurations'\r",
+              "\r",
+              "if (pm.response.text()) {// Verifica se a resposta é um JSON válido\r",
+              "    const json = pm.response.json();\r",
+              "    const mission = json.dados;\r",
+              "\r",
+              "    pm.test('resposta do put reflete os novos valores', () => {\r",
+              "        pm.expect(mission.status).to.equal(bodyRequest.status);// Verifica se o campo 'status' na resposta é igual ao valor esperado\r",
+              "        pm.expect(mission.durations).to.equal(bodyRequest.durations);//  Verifica se o campo 'durations' na resposta é igual ao valor esperado\r",
+              "    });\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
             ],
             "type": "text/javascript",
             "packages": {},
@@ -140,7 +236,68 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"nome\": \"Artemis III\",\r\n  \"crew\": 4,\r\n  \"spacecraft\": \"Orion\",\r\n  \"destinations\": \"Órbita Lunar\",\r\n  \"status\": \"Planejada\",\r\n  \"durations\": \"10 dias\"\r\n}",
+          "raw": "{\r\n  \"nome\": \"Artemis III\",\r\n  \"crew\": 4,\r\n  \"spacecraft\": \"Orion\",\r\n  \"destinations\": \"Órbita Lunar\",\r\n  \"status\": \"Em andamento\",\r\n  \"durations\": \"14 dias\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/missions/{{missionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "missions",
+            "{{missionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar missao atualizada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));\r",
+              "\r",
+              "let json = {};\r",
+              "\r",
+              "try{\r",
+              "    json = pm.response.json();\r",
+              "}catch(error){\r",
+              "    console.error('Erro ao converter a resposta JSON:', error);\r",
+              "    console.log('Resposta recebida:', pm.response.text());\r",
+              "}\r",
+              "\r",
+              "const mission = json.dados;\r",
+              "const missionStatus = pm.collectionVariables.get('expectedStatus');// Atribui a uma variavel o valor do campo 'status', salvo nas variaveis do collection\r",
+              "const missionDurations = pm.collectionVariables.get('expectedDurations');// Atribui a uma variavel o valor do campo 'durations', salvo nas variaveis do collection\r",
+              "\r",
+              "pm.test('campos atualizados persistiram no banco', () => {\r",
+              "    pm.expect(mission.status).to.equal(missionStatus);\r",
+              "    pm.expect(mission.durations).to.equal(missionDurations);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
           "options": {
             "raw": {
               "language": "json"
